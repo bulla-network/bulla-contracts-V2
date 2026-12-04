@@ -47,3 +47,12 @@ anvil
 source .env.development # for a local anvil server # $ source .env for prod
 yarn deploy:sepolia
 ```
+
+## Security
+
+### Audits
+
+All smart contract audits were conducted by LPHAC (`0xleastwood` & `kamensec`):
+
+-   **2025-12-24 (Core V2 / Factoring V2.1 — latest):** [`audits/report-2025-12-24.pdf`](audits/report-2025-12-24.pdf) (`070653f` → `530521d`) — post-V2 changelog in [`audits/AUDIT_CHANGELOG_POST_V2.md`](audits/AUDIT_CHANGELOG_POST_V2.md)
+-   **2025-09-04 (Core V2 / Factoring V2):** [`audits/report-2025-09-04.pdf`](audits/report-2025-09-04.pdf) (`256561d` → `070653f`) — scope in [`audit_scope.md`](audit_scope.md)
