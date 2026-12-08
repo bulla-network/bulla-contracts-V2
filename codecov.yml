@@ -1,0 +1,11 @@
+# CI uploads coverage only from pull requests, never from main, so Codecov compares a PR's project
+# coverage against whatever old commit it last has a report for. That comparison is meaningless, so the
+# project check only reports. The patch check (coverage of the lines a PR changes) still passes or fails.
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        target: auto
