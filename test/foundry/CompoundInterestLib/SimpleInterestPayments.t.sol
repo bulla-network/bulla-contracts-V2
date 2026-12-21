@@ -46,15 +46,9 @@ contract TestSimpleInterestPayments is Test {
     }
 
     function _acceptLoan() internal returns (uint256 claimId, uint256 acceptedAt) {
-        LoanRequestParams memory offer = new LoanRequestParamsBuilder()
-            .withCreditor(creditor)
-            .withDebtor(debtor)
-            .withToken(address(token))
-            .withLoanAmount(PRINCIPAL)
-            .withTermLength(3650 days)
-            .withInterestRateBps(RATE_BPS)
-            .withNumberOfPeriodsPerYear(0)
-            .build();
+        LoanRequestParams memory offer = new LoanRequestParamsBuilder().withCreditor(creditor).withDebtor(debtor)
+            .withToken(address(token)).withLoanAmount(PRINCIPAL).withTermLength(3650 days).withInterestRateBps(RATE_BPS)
+            .withNumberOfPeriodsPerYear(0).build();
         vm.prank(creditor);
         uint256 offerId = frendLend.offerLoan(offer);
 
@@ -67,17 +61,14 @@ contract TestSimpleInterestPayments is Test {
 
     function _createInvoice() internal returns (uint256 claimId, uint256 dueBy) {
         dueBy = block.timestamp + 30 days;
-        CreateInvoiceParams memory params = new CreateInvoiceParamsBuilder()
-            .withDebtor(debtor)
-            .withCreditor(creditor)
-            .withClaimAmount(PRINCIPAL)
-            .withToken(address(token))
-            .withDueBy(dueBy)
-            .withLateFeeConfig(InterestConfig({interestRateBps: RATE_BPS, numberOfPeriodsPerYear: 0}))
-            .build();
+        CreateInvoiceParams memory params = new CreateInvoiceParamsBuilder().withDebtor(debtor).withCreditor(creditor)
+            .withClaimAmount(PRINCIPAL).withToken(address(token)).withDueBy(dueBy).withLateFeeConfig(
+            InterestConfig({interestRateBps: RATE_BPS, numberOfPeriodsPerYear: 0})
+        ).build();
         vm.startPrank(creditor);
-        bullaClaim.approvalRegistry()
-            .approveCreateClaim(address(bullaInvoice), CreateClaimApprovalType.Approved, 1, true);
+        bullaClaim.approvalRegistry().approveCreateClaim(
+            address(bullaInvoice), CreateClaimApprovalType.Approved, 1, true
+        );
         claimId = bullaInvoice.createInvoice(params);
         vm.stopPrank();
     }

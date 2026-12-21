@@ -1,3 +1,10 @@
+## [2.8.1](https://github.com/bulla-network/bulla-contracts-V2/compare/v2.8.0...v2.8.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* simple interest no longer charges paid interest again (DEV-3324) ([#130](https://github.com/bulla-network/bulla-contracts-V2/issues/130)) ([ed1e558](https://github.com/bulla-network/bulla-contracts-V2/commit/ed1e55865adfbbec51b312f0b2194c4d5ef3530a))
+
 # [2.8.0](https://github.com/bulla-network/bulla-contracts-V2/compare/v2.7.3...v2.8.0) (2026-12-21)
 
 

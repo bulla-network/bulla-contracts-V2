@@ -42,12 +42,14 @@ contract TestInterestPeriodsPayments is Test {
         token.approve(address(bullaInvoice), type(uint256).max);
         vm.stopPrank();
         vm.startPrank(creditor);
-        bullaClaim.approvalRegistry()
-            .approveCreateClaim(address(bullaInvoice), CreateClaimApprovalType.Approved, type(uint64).max, true);
+        bullaClaim.approvalRegistry().approveCreateClaim(
+            address(bullaInvoice), CreateClaimApprovalType.Approved, type(uint64).max, true
+        );
         vm.stopPrank();
         vm.startPrank(debtor);
-        bullaClaim.approvalRegistry()
-            .approveCreateClaim(address(frendLend), CreateClaimApprovalType.Approved, type(uint64).max, true);
+        bullaClaim.approvalRegistry().approveCreateClaim(
+            address(frendLend), CreateClaimApprovalType.Approved, type(uint64).max, true
+        );
         vm.stopPrank();
     }
 
@@ -75,15 +77,9 @@ contract TestInterestPeriodsPayments is Test {
     // ---- loans -----------------------------------------------------------
 
     function _acceptLoan(uint16 n) internal returns (uint256 claimId, uint256 acceptedAt) {
-        LoanRequestParams memory offer = new LoanRequestParamsBuilder()
-            .withCreditor(creditor)
-            .withDebtor(debtor)
-            .withToken(address(token))
-            .withLoanAmount(PRINCIPAL)
-            .withTermLength(3650 days)
-            .withInterestRateBps(RATE_BPS)
-            .withNumberOfPeriodsPerYear(n)
-            .build();
+        LoanRequestParams memory offer = new LoanRequestParamsBuilder().withCreditor(creditor).withDebtor(debtor)
+            .withToken(address(token)).withLoanAmount(PRINCIPAL).withTermLength(3650 days).withInterestRateBps(RATE_BPS)
+            .withNumberOfPeriodsPerYear(n).build();
         vm.prank(creditor);
         uint256 offerId = frendLend.offerLoan(offer);
         vm.prank(debtor);
@@ -156,14 +152,10 @@ contract TestInterestPeriodsPayments is Test {
 
     function _invoiceScenario(uint16 n, uint256 k1, uint256 k2, uint256 principalPart) internal {
         uint256 dueBy = block.timestamp + 30 days;
-        CreateInvoiceParams memory params = new CreateInvoiceParamsBuilder()
-            .withDebtor(debtor)
-            .withCreditor(creditor)
-            .withClaimAmount(PRINCIPAL)
-            .withToken(address(token))
-            .withDueBy(dueBy)
-            .withLateFeeConfig(InterestConfig({interestRateBps: RATE_BPS, numberOfPeriodsPerYear: n}))
-            .build();
+        CreateInvoiceParams memory params = new CreateInvoiceParamsBuilder().withDebtor(debtor).withCreditor(creditor)
+            .withClaimAmount(PRINCIPAL).withToken(address(token)).withDueBy(dueBy).withLateFeeConfig(
+            InterestConfig({interestRateBps: RATE_BPS, numberOfPeriodsPerYear: n})
+        ).build();
         vm.prank(creditor);
         uint256 claimId = bullaInvoice.createInvoice(params);
         uint256 spp = _secondsPerPeriod(n);
