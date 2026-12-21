@@ -403,7 +403,9 @@ contract TestBullaInvoiceInterest is Test {
             "Simple interest should be 10% of principal for 1 year"
         );
         assertEq(
-            invoice.interestComputationState.latestPeriodNumber, 0, "Period number should remain 0 for simple interest"
+            invoice.interestComputationState.latestPeriodNumber,
+            365,
+            "Period number should count complete days for simple interest"
         );
 
         // Test that exactly 730 days (2 years) gives double interest
@@ -417,8 +419,8 @@ contract TestBullaInvoiceInterest is Test {
         );
         assertEq(
             invoiceAfter2Years.interestComputationState.latestPeriodNumber,
-            0,
-            "Period number should remain 0 for simple interest"
+            730,
+            "Period number should count complete days for simple interest"
         );
     }
 

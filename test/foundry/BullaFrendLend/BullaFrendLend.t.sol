@@ -2244,7 +2244,7 @@ contract TestBullaFrendLend is Test {
         // For simple interest: Interest = Principal × Rate × Time
         // Expected: 1 ether × 10% × 1 year = 0.1 ether
         assertEq(result.accruedInterest, 0.1 ether, "Simple interest should be 10% of principal for 1 year");
-        assertEq(result.latestPeriodNumber, 0, "Period number should remain 0 for simple interest");
+        assertEq(result.latestPeriodNumber, 365, "Period number should count complete days for simple interest");
     }
 
     function testCompoundInterestLib_ComputeSimpleInterest_PartialDay() public {
@@ -2304,7 +2304,7 @@ contract TestBullaFrendLend is Test {
             1,
             "Simple interest should be approximately 1% of principal for 10 days at 36.5% annual rate"
         );
-        assertEq(result.latestPeriodNumber, 0, "Period number should remain 0 for simple interest");
+        assertEq(result.latestPeriodNumber, 10, "Period number should count complete days for simple interest");
     }
 
     // ========================================
@@ -2844,8 +2844,8 @@ contract TestBullaFrendLend is Test {
         );
         assertEq(
             loan10Days.interestComputationState.latestPeriodNumber,
-            0,
-            "Period number should remain 0 for simple interest"
+            10,
+            "Period number should count complete days for simple interest"
         );
 
         // Test 4: 365 days (1 year) should accrue 10% interest
@@ -2859,8 +2859,8 @@ contract TestBullaFrendLend is Test {
         );
         assertEq(
             loan1Year.interestComputationState.latestPeriodNumber,
-            0,
-            "Period number should remain 0 for simple interest"
+            365,
+            "Period number should count complete days for simple interest"
         );
 
         // Test 5: 730 days (2 years) should accrue 20% interest (linear growth)
@@ -2874,8 +2874,8 @@ contract TestBullaFrendLend is Test {
         );
         assertEq(
             loan2Years.interestComputationState.latestPeriodNumber,
-            0,
-            "Period number should remain 0 for simple interest"
+            730,
+            "Period number should count complete days for simple interest"
         );
 
         // Test 6: Verify simple interest behavior is linear
@@ -2950,7 +2950,9 @@ contract TestBullaFrendLend is Test {
             "Simple interest should be exactly 12% for 1 year"
         );
         assertEq(
-            simpleLoan.interestComputationState.latestPeriodNumber, 0, "Simple interest should have period number 0"
+            simpleLoan.interestComputationState.latestPeriodNumber,
+            365,
+            "Period number should count complete days for simple interest"
         );
 
         // Compound interest should be higher than simple interest

@@ -9,7 +9,9 @@ struct InterestConfig {
 }
 
 struct InterestComputationState {
-    uint256 accruedInterest;
+    uint256 accruedInterest; // interest accrued and not yet paid
+    // The last period that `accruedInterest` covers, counted from the interest start.
+    // Compound interest: a compounding period. Simple interest: a complete day.
     uint256 latestPeriodNumber;
     uint16 protocolFeeBps;
     uint256 totalGrossInterestPaid;
@@ -111,6 +113,9 @@ library CompoundInterestLib {
      * @dev Compute simple interest when numberOfPeriodsPerYear is 0 (no compounding)
      * Simple Interest = Principal × Rate × Time (in days)
      * Interest accrues daily, not continuously
+     * @dev Only the days since `state.latestPeriodNumber` are added, on top of `state.accruedInterest`.
+     * The caller stores the returned state at every payment, so interest that was paid is not charged
+     * again and each day accrues on the principal outstanding that day.
      * @param remainingPrincipal The remaining principal to compute interest for
      * @param interestStartTimestamp The interest start date
      * @param config The interest configuration
@@ -124,13 +129,14 @@ library CompoundInterestLib {
         InterestComputationState memory state,
         uint256 currentTimestamp
     ) private pure returns (InterestComputationState memory) {
-        // Calculate elapsed time in seconds since interest start timestamp
-        uint256 secondsElapsed = currentTimestamp - interestStartTimestamp;
+        // Complete days since the interest start (interest only accrues on complete days)
+        uint256 currentDayNumber = (currentTimestamp - interestStartTimestamp) / 1 days;
 
-        // Calculate complete days elapsed (interest only accrues on complete days)
-        uint256 daysElapsed = secondsElapsed / 1 days;
+        // Days that `state.accruedInterest` does not cover yet
+        uint256 daysElapsed =
+            currentDayNumber > state.latestPeriodNumber ? currentDayNumber - state.latestPeriodNumber : 0;
 
-        // If no complete days have elapsed, return the current state
+        // If no complete day has elapsed since the last accrual, return the current state
         if (daysElapsed == 0) {
             return state;
         }
@@ -141,13 +147,13 @@ library CompoundInterestLib {
         // Calculate the annual interest rate (including protocol fee)
         uint256 annualRateScaled = Math.mulDiv(uint256(config.interestRateBps + state.protocolFeeBps), ONE, MAX_BPS);
 
-        // Calculate total simple interest for the complete days: Principal × Rate × Time
-        uint256 totalSimpleInterest =
+        // Simple interest for the new days only: Principal × Rate × Time
+        uint256 newInterest =
             Math.mulDiv(Math.mulDiv(remainingPrincipal, annualRateScaled, ONE), yearsElapsedScaled, ONE);
 
         return InterestComputationState({
-            accruedInterest: totalSimpleInterest,
-            latestPeriodNumber: 0, // No periods for simple interest
+            accruedInterest: state.accruedInterest + newInterest,
+            latestPeriodNumber: currentDayNumber,
             protocolFeeBps: state.protocolFeeBps,
             totalGrossInterestPaid: state.totalGrossInterestPaid
         });
