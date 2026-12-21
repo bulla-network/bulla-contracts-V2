@@ -19,6 +19,7 @@ const { spawn } = require("child_process");
 const readline = require("readline");
 const fs = require("fs");
 const path = require("path");
+const { assertAuditedSource } = require("./audited-source");
 
 // ---------------------------------------------------------------------------
 // Network definitions (RPC URLs from bulla-banker/src/data-lib/networks.ts)
@@ -260,6 +261,16 @@ async function main() {
     process.exit(0);
   }
   targets.forEach((n) => console.log(`  • ${n.displayName}`));
+
+  // Refuse to deploy source that is not the audited source (the balance check deploys nothing)
+  if (!checkOnly) {
+    try {
+      targets.forEach((n, i) => assertAuditedSource(n.name, { quiet: i > 0 }));
+    } catch (err) {
+      console.error(`\n❌ ${err.message}`);
+      process.exit(1);
+    }
+  }
 
   // ── Private key prompt ──────────────────────────────────────────────────
   console.log("\n⚠️  Your private key input will be visible on screen.");

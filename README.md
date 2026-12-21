@@ -30,6 +30,14 @@ Run tests in verbose watch mode by running
     yarn dev
 ```
 
+## Branches and deploys
+
+- `release/2.1` is the release branch. Its contracts are the last audited source (tag `v2.6.0`, LPHAC report of 2025-12-24), and every production deployment is made from it.
+- `main` is the development branch. It carries contract changes made after the audit, so it is not deployed to a production network.
+- The deploy scripts enforce this (`script/audited-source.js`): they refuse to deploy unless `src/` and the pinned libraries in `lib/` are identical to the audited tag. On a test network (`sepolia`, `base-sepolia`) the check can be skipped with `ALLOW_UNAUDITED_DEPLOY=1`. On every other network it cannot be skipped. Running `forge script` by hand bypasses the check, so deploy with the `yarn deploy:*` scripts.
+- Deploy tooling, deployment records and registry addresses land on `release/2.1` first. Then `release/2.1` is merged forward into `main` with a merge commit (not a squash). `main` is never merged into `release/2.1`.
+- After a new audit, the audited commit is tagged, `AUDITED_SOURCE_REF` in `script/audited-source.js` is changed to that tag, and the release branch moves to the audited source.
+
 ## Deploying
 
 Bash arguments - these can either go in a .env or placed in the cli:

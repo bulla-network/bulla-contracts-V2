@@ -4,6 +4,7 @@ const { spawn } = require("child_process");
 const readline = require("readline");
 const fs = require("fs");
 const path = require("path");
+const { assertAuditedSource } = require("./audited-source");
 
 // Function to prompt for private key
 function promptForPrivateKey() {
@@ -160,6 +161,9 @@ async function deployFrendLend() {
     }
 
     console.log(`🚀 Deploying BullaFrendLendV2 to ${network} network...\n`);
+
+    // Refuse to deploy source that is not the audited source
+    assertAuditedSource(network);
 
     // Try to load existing deployment addresses
     const existingDeployment = loadDeploymentAddresses(network);
