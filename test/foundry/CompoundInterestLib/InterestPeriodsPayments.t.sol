@@ -68,7 +68,7 @@ contract TestInterestPeriodsPayments is Test {
         return total - balance;
     }
 
-    function _close(uint256 a, uint256 b, string memory what) internal pure {
+    function _close(uint256 a, uint256 b, string memory what) internal {
         assertApproxEqAbs(a, b, b / 1e9 + 1e6, what); // 1 part in a billion, plus dust
     }
 
