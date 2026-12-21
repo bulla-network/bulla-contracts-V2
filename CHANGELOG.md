@@ -1,3 +1,10 @@
+# [2.8.0](https://github.com/bulla-network/bulla-contracts-V2/compare/v2.7.3...v2.8.0) (2026-12-21)
+
+
+### Features
+
+* add XDC Network deployment support ([#116](https://github.com/bulla-network/bulla-contracts-V2/issues/116)) ([54077e1](https://github.com/bulla-network/bulla-contracts-V2/commit/54077e1b8ab0adefab12586a62162416514754d6))
+
 ## [2.7.3](https://github.com/bulla-network/bulla-contracts-V2/compare/v2.7.2...v2.7.3) (2026-11-12)
 
 
