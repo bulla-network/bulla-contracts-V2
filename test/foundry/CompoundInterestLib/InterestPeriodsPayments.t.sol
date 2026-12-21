@@ -155,7 +155,7 @@ contract TestInterestPeriodsPayments is Test {
     // ---- invoice late fees ----------------------------------------------
 
     function _invoiceScenario(uint16 n, uint256 k1, uint256 k2, uint256 principalPart) internal {
-        uint256 dueBy = vm.getBlockTimestamp() + 30 days;
+        uint256 dueBy = block.timestamp + 30 days;
         CreateInvoiceParams memory params = new CreateInvoiceParamsBuilder()
             .withDebtor(debtor)
             .withCreditor(creditor)
