@@ -19,6 +19,7 @@ const { spawn } = require("child_process");
 const readline = require("readline");
 const fs = require("fs");
 const path = require("path");
+const { assertAuditedSource } = require("./audited-source");
 
 // ---------------------------------------------------------------------------
 // Network definitions (RPC URLs from bulla-banker/src/data-lib/networks.ts)
@@ -93,6 +94,13 @@ const NETWORKS = [
     displayName: "Avalanche",
     rpcUrl: process.env.AVALANCHE_RPC_URL || "https://avalanche-mainnet.core.chainstack.com/ext/bc/C/rpc/c3e5daa97eb95ebd06b9b1b553ca0ebe",
     nativeToken: "AVAX",
+  },
+  {
+    name: "xdc",
+    chainId: 50,
+    displayName: "XDC Network",
+    rpcUrl: process.env.XDC_RPC_URL || "https://erpc.xinfin.network",
+    nativeToken: "XDC",
   },
 ];
 
@@ -253,6 +261,16 @@ async function main() {
     process.exit(0);
   }
   targets.forEach((n) => console.log(`  • ${n.displayName}`));
+
+  // Refuse to deploy source that is not the audited source (the balance check deploys nothing)
+  if (!checkOnly) {
+    try {
+      targets.forEach((n, i) => assertAuditedSource(n.name, { quiet: i > 0 }));
+    } catch (err) {
+      console.error(`\n❌ ${err.message}`);
+      process.exit(1);
+    }
+  }
 
   // ── Private key prompt ──────────────────────────────────────────────────
   console.log("\n⚠️  Your private key input will be visible on screen.");

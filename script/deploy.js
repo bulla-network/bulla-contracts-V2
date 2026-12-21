@@ -2,6 +2,7 @@
 
 const { spawn } = require("child_process");
 const readline = require("readline");
+const { assertAuditedSource } = require("./audited-source");
 
 // Function to prompt for private key
 function promptForPrivateKey() {
@@ -40,6 +41,9 @@ async function deployContracts() {
     }
 
     console.log(`🚀 Deploying contracts to ${network} network...\n`);
+
+    // Refuse to deploy source that is not the audited source
+    assertAuditedSource(network);
 
     const privateKey = await promptForPrivateKey();
 
